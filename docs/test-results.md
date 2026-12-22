@@ -129,7 +129,14 @@ reed switch counts. Run each command for a few minutes.
 
 ## Real sensors v3
 
+The first real readings shown on the console, December 22, 2026. The sensor was cooling after
+being handled.
+
 | Sensor | Serial monitor shows | Console shows |
 |---|---|---|
-| DHT21 | | not tested |
-| DHT22 | | not tested |
+| DHT22 (AM2302), GPIO 4 | 73.6 F and falling, 53.4 % | 73 F, 53 % |
+
+- The sensor answered 17 times out of 17.
+- All 64 packets in the log from this sketch had a valid CRC, and were sent 2.5 s apart.
+- Decoding the temperature and humidity packets with the formulas in
+  [protocol.md](protocol.md#readings) gives the sensor readings back within 0.15 F and 0.15 %.

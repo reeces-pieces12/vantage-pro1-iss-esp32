@@ -8,7 +8,8 @@ This is for the **original Vantage Pro** (about 1999-2004, 916.5 MHz). The Vanta
 Pro2 and Vantage Vue use a different radio protocol and will not work with this code.
 
 > **Status: work in progress.** Wind, temperature, humidity, solar, UV and rain all work on
-> a real console with made-up values. Real sensors are next. See [Status](#status).
+> a real console with made-up values. Real temperature and humidity work too. The other real
+> sensors are next. See [Status](#status).
 
 ## What is here
 
@@ -71,7 +72,7 @@ to keep first.
 | Emulator v5 | v4 with slightly better wind and humidity curves. Compiles, passes simulated tests |
 | Wind, temperature, humidity, solar, UV and rain | Measured on a real console |
 | Wind gust packet | Not used by the console for its daily high wind speed. That comes from the live wind |
-| Real sensor sketch v3 | Uses the measured conversions. Compiles, passes simulated tests. Hardware test pending |
+| Real sensor sketch v3 | Works on a real console with a DHT22 (AM2302) temperature and humidity sensor. DHT21 not tested |
 | Real wind, rain, solar and UV sensors | Not started |
 | Leaf, soil and extra temperature/humidity stations | Not started, format unknown |
 
