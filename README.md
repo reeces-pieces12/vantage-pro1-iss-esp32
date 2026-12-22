@@ -7,8 +7,8 @@ packets in the format the console expects.
 This is for the **original Vantage Pro** (about 1999-2004, 916.5 MHz). The Vantage
 Pro2 and Vantage Vue use a different radio protocol and will not work with this code.
 
-> **Status: work in progress.** The packet format is decoded, but parts of it have not
-> been checked against a real console yet. See [Status](#status).
+> **Status: work in progress.** Wind, temperature, humidity, solar, UV and rain all work on
+> a real console with made-up values. Real sensors are next. See [Status](#status).
 
 ## What is here
 
@@ -65,10 +65,13 @@ to keep first.
 | Item | State |
 |---|---|
 | Console receives packets from the ESP32 | Works on a real console, with an earlier version of the emulator |
-| 12-bit CRC | Matches all 168 different recorded packets available. Console test pending |
-| Emulator v3 | Compiles, passes simulated tests, rebuilds all 168 recorded packets exactly. Console test pending |
-| Real sensor sketch v1 | Compiles, passes simulated tests. Hardware test pending |
-| Temperature, humidity, solar and UV conversions | Estimates. Console test pending |
+| 12-bit CRC | Works on a real console. Also matches all 168 different recorded packets available |
+| Emulator v3 | Works on a real console for wind, temperature, humidity, solar and UV |
+| Emulator v4 | Works on a real console. Shows the value typed, within 1 unit, in 9 of 9 checks |
+| Emulator v5 | v4 with slightly better wind and humidity curves. Compiles, passes simulated tests |
+| Wind, temperature, humidity, solar, UV and rain | Measured on a real console |
+| Wind gust packet | Not used by the console for its daily high wind speed. That comes from the live wind |
+| Real sensor sketch v3 | Uses the measured conversions. Compiles, passes simulated tests. Hardware test pending |
 | Real wind, rain, solar and UV sensors | Not started |
 | Leaf, soil and extra temperature/humidity stations | Not started, format unknown |
 
@@ -81,14 +84,14 @@ station is using.
 ## Credits
 
 - **Nawor3565** recorded a working ISS, identified the message types, and worked out the
-  temperature, humidity and rain rate formulas used here.
+  rain rate formula used here.
 - **ProfBoc75** found the framing and bit timing.
 
 Their work is in [rtl_433 issue #3744](https://github.com/merbanan/rtl_433/issues/3744).
 
 - [weewx-rtldavis](https://github.com/lheijst/weewx-rtldavis) and the
   [DavisRFM69 wiki](https://github.com/dekay/DavisRFM69/wiki/Message-Protocol) document
-  the Vantage Pro2, which uses the same message type numbers.
+  the Vantage Pro2, which uses the same message type numbers and the same temperature curve.
 
 ## License
 

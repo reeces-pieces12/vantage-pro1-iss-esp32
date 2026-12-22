@@ -32,8 +32,8 @@ Davis also sold an 868.35 MHz version overseas. It has not been looked at here.
 | Byte | Bits 7-4 | Bits 3-0 |
 |---|---|---|
 | 0 | `1 t t t` | `t i i i` : message type `tttt`, transmitter ID - 1 `iii` |
-| 1 | Wind speed, mph | |
-| 2 | Wind direction, 0-255 for 0-360 degrees, 0 = north, clockwise | |
+| 1 | Wind speed, mph, before the console's correction. See [Wind](#wind) | |
+| 2 | Wind direction, clockwise from north. Degrees = value x 360 / 255. See [Wind](#wind) | |
 | 3 | Reading | |
 | 4 | Reading | CRC bits 11-8 |
 | 5 | CRC bits 7-4 | CRC bits 3-0 |
@@ -60,20 +60,24 @@ void sealPacket(uint8_t p[6]) {
 }
 ```
 
+To check a received packet with an ordinary byte-wise CRC-16 function, use polynomial 0x80B0
+and start value 0 over all 6 bytes. The result is 0 for a valid packet.
+
 A CRC-8 with polynomial 0xE7 over bytes 0-4 also matches real packets, because it is a
 factor of this CRC: x^12 + x^11 + x^3 + x + 1 = (x^8 + 0xE7)(x^4 + x^2 + 1). It is not
 enough for sending. Of 16 possible values for the lower half of byte 4, all 16 can be
 given a valid CRC-8, but only one is correct.
 
-Certainty: **Captures**. All 168 match, including the example in the Davis serial manual,
+Certainty: **Console** and **Captures**. All 168 match, including the example in the Davis serial manual,
 and 70 of them carry a wind speed above zero. An emulator that used only the CRC-8 had most
-packets rejected by a console once the wind values changed, which fits. A console test of
-the 12-bit version is pending.
+packets rejected by a console once the wind values changed. With the 12-bit CRC, all nineteen
+new wind settings tried were accepted.
 
 ## Message types
 
 Byte 0 is shown for transmitter ID 1. "X" is bits 5-4 of byte 4. Bit 7 of byte 4 is 0 in
-every known packet. For bit 6, see [below](#byte-4-bit-6).
+every packet examined here, but see [Wind gust](#wind-gust). For bit 6, see
+[below](#byte-4-bit-6).
 
 | Byte 0 | Type | Contents | Bit 6 seen as | 10-bit reading |
 |---|---|---|---|---|
@@ -86,8 +90,8 @@ every known packet. For bit 6, see [below](#byte-4-bit-6).
 | `E0` | C | Unknown | 1 | always `08`, X = 1 |
 | `F0` | E | Rain total | 1, but 0 in the Davis example | byte 3 |
 
-The bit order for temperature, humidity and rain rate is clear from the recordings. For UV
-and solar it is an Estimate, based on the Vantage Pro2.
+The bit order for temperature, humidity and rain rate is clear from the recordings, and for
+all five readings it gave the right values on a console (**Console**).
 
 Only rain rate and humidity have been recorded many times with live wind. The other types
 come from a handful of packets, so "seen as" may be incomplete for them.
@@ -102,25 +106,142 @@ One possible explanation (**Estimate**) is that it shows whether the anemometer'
 switch was open or closed. The console's diagnostic screen counts how often the switch was
 "seen closed" and "seen open" when sampled. If so, 1 is probably open, because the bit was 1
 in the rain rate and humidity packets when no anemometer was plugged in. This has not been
-tested. Emulator v3 has a `reed` command for testing it.
+tested. The emulator (v3 and later) has a `reed` command for testing it.
 
 ### Readings
 
 | Type | Conversion | Certainty |
 |---|---|---|
-| Temperature | F = 1.8 / (0.0017078622 - 0.0002509406 x ln(1/raw - 0.000981)) - 472.7 | Reported, a raw thermistor reading |
-| Humidity | % = 71 - 0.23 x (raw - 600) | Reported, rough |
-| Rain total | Counts tips, 0-127, then starts again. The top bit of byte 3 was set in every known sample. 0.01 in per tip | Reported, Davis for the tip size |
-| Rain rate | Time between tips. Below 512: raw / 8 seconds. From 512: (raw - 512) x 2 seconds. 1023: no rain. Inches per hour = 36 / seconds | Captures, Reported |
-| Solar | W/m2 = raw x 1.758. 1023: no sensor | Estimate, from the Vantage Pro2 |
-| UV index | raw / 50. 1023: no sensor | Estimate, from the Vantage Pro2 |
-| Wind gust | mph. Bytes 1 and 2 are zero in this packet instead of the current wind | Reported, Captures for the zeros |
+| Temperature | r = 0.01881099 / (1/raw - 0.0009988027), C = 1 / (0.002783573 + 0.0002509406 x ln(r)) - 273 | Console, see [Temperature](#temperature) |
+| Humidity | Up to raw 736: % = 250.3 - 0.304 x raw. Above: % = 164.9 - 0.188 x raw | Console, see [Humidity](#humidity) |
+| Rain total | Counts tips, 0-127, then starts again. The top bit of byte 3 was set in every known sample. 0.01 in per tip | Console for two tips (0.02 in), Reported for the rest |
+| Rain rate | Time between tips. Below 512: raw / 8 seconds. From 512: (raw - 512) x 2 seconds. 1023: no rain. Inches per hour = 36 / seconds | Console, see [Rain rate](#rain-rate) |
+| Solar | W/m2 = raw x 1800 / 1023. 1023: no sensor | Console, see [Solar scale](#solar-scale) |
+| UV index | About raw / 51. 1023: no sensor | Console: 250 was shown as 4.9 and 765 as 15.0, so the divisor is between 50.83 and 51.17. 1023 was shown as dashes |
+| Wind gust | mph, highest over the last 10 minutes | Reported, see [Wind gust](#wind-gust) |
 
 After rain stops, the rain rate timer keeps counting up, by 5 every 10 seconds, until it
 reaches 1022 (17 minutes). Then it goes to 1023. This can be followed in the recordings.
 
-rtl_433 issue #3744 reports solar as plain W/m2. That would stop at 1023, but Davis lists
-a range up to 1800 W/m2, and 1023 x 1.758 = 1798.
+### Temperature
+
+Five raw values were sent to a console (**Console**):
+
+| Raw | Shown | Vantage Pro2 curve | Curve from issue #3744 |
+|---|---|---|---|
+| 831 | 0 F | 0.0 | -1.3 |
+| 630 | 33 F | 33.4 | 32.0 |
+| 393 | 68 F | 68.4 | 68.0 |
+| 299 | 85 F | 85.1 | 85.4 |
+| 235 | 99 F | 99.0 | 99.9 |
+
+All five match the Vantage Pro2 curve for its analog sensor. The curve from issue #3744 was
+fitted to other thermometers and is about 1 degree off at the ends.
+
+### Humidity
+
+Eleven raw values were sent to a console (**Console**). The two lines below reproduce all
+eleven:
+
+| Raw | Shown | Line used |
+|---|---|---|
+| 494 | 100 % | 250.3 - 0.304 x raw |
+| 517 | 93 % | same |
+| 550 | 83 % | same |
+| 600 | 68 % | same |
+| 626 | 60 % | same |
+| 650 | 53 % | same |
+| 691 | 40 % | same |
+| 750 | 24 % | 164.9 - 0.188 x raw |
+| 780 | 18 % | same |
+| 822 | 10 % | same |
+| 847 | 6 % | same |
+
+The lines meet at raw 736, near 26 %. That point is worked out from the two lines, not
+measured. Nothing below 6 % has been tested.
+
+**Temperature:** raw 650 was shown as 53 % with the temperature set to 32, 68 and 100 F, so
+the console does not correct humidity for temperature, at least at that humidity.
+
+The formula from issue #3744, % = 71 - 0.23 x (raw - 600), is up to 10 % off.
+
+### Wind
+
+Nineteen settings were sent to a console with the wind cup size set to LARGE (**Console**):
+
+| Speed sent | Speed shown | Direction bytes tested |
+|---|---|---|
+| 5 | 6 mph | 64 |
+| 10 | 12 mph | 64 |
+| 15 | 18 mph | 64 |
+| 20 | 24 mph | 64 |
+| 25 | 29 mph | 182 |
+| 26 | 30 mph | 255 |
+| 35 | 39 mph | 64 |
+| 50 | 53 mph | 32, 64, 82, 116, 128, 192 |
+| 65 | 67 mph | 64 |
+| 74 | 76 mph | 142 |
+| 80 | 80 mph | 64, 231 |
+| 100 | 97 mph | 64 |
+| 150 | 132 mph | 64 |
+
+**Direction:** degrees = value x 360 / 255. This matches all nineteen when rounded. A
+value of 255 (360 degrees) is shown as 0. Emulators v1 to v3 use 256, so they are up to about
+1 degree off.
+
+**Speed:** the console corrects the speed. It shows more than it was sent below 80 mph and
+less above it. At 50 mph the direction made no difference, unlike on the Vantage Pro2, where
+the correction depends on both. The effect of direction at other speeds, and of setting the
+cup size to SMALL, is not known.
+
+An original Davis anemometer needs no change, because the correction is probably there to
+suit it (**Estimate**). For any other source of wind speed, use the table in reverse to find
+the value to send.
+
+### Solar scale
+
+Raw 284 was shown as 500 W/m2 and raw 568 as 999 (**Console**), so the scale is between 1.7588
+and 1.7597 per count. 1800 / 1023 = 1.7595 fits, and matches the range up to 1800 W/m2 that Davis
+lists.
+
+rtl_433 pull request #3857 uses raw - 1 instead, from a comparison with nearby stations. That
+does not match the console.
+
+### Rain rate
+
+Three raw values were sent to a console (**Console**):
+
+| Raw | Time between tips | Shown |
+|---|---|---|
+| 80 | 10 s | 3.60 in/hr |
+| 480 | 60 s | 0.60 in/hr |
+| 632 | 240 s | 0.15 in/hr |
+
+This confirms both parts of the scale, below and above raw 512.
+
+### Wind gust
+
+The ISS works out the gust itself and sends it about every 50 seconds. It is reported to be
+the highest speed over the last 10 minutes.
+
+The upper half of byte 4 is reported to hold a value from 0 to 9 in this packet, so bit 7 can
+be set here. The Vantage Pro2 has the same thing in its gust message, where the number tells
+which of the last ten gust intervals the gust came from. This is probably the same
+(**Estimate**).
+
+Bytes 1 and 2 do not seem to carry the current wind in this packet. In the recordings they
+are zero while all other packets show a direction near 355 degrees. The Davis formula for
+the number of wind packets also leaves out one packet every 50 seconds.
+
+The console did not use this packet for its daily high wind speed (**Console**). With the
+live wind at 5 mph and a high of 30 mph already set by live wind, gust packets of 45 mph, and
+then 55 mph with the extra value at 9, were each sent for about 2 minutes. The high stayed at
+30 mph. The direction shown with the high also came from the live wind.
+
+So a replacement ISS has to report gusts in byte 1 of its normal packets. A gust that is only
+in the gust packet does not reach the daily high. Whether the console or its data logger uses
+the packet for something else is not known. The Davis manuals for the original Vantage Pro do
+not mention gusts, only high wind speed.
 
 ## Order of packets
 
@@ -162,14 +283,18 @@ f7 07 e0 82 08 c4
 
 - Which bit reports a low transmitter battery
 - What the `E0` packet means
-- Whether byte 4 bit 6 is the reed switch, and what bit 7 is for
+- Whether byte 4 bit 6 is the reed switch
+- What the gust packet is used for
+- The wind speed correction with small wind cups
 - What a real ISS sends for rain rate after the first tip of a new shower
-- The exact conversions the console uses
 - The format of the leaf, soil and extra temperature/humidity stations
 
 ## References
 
 - [rtl_433 issue #3744](https://github.com/merbanan/rtl_433/issues/3744): recordings and the first decoding
+- [rtl_433 pull request #3857](https://github.com/merbanan/rtl_433/pull/3857): Nawor3565's decoder, with notes on gust and solar
+- [DavisRFM69 wiki, Message Protocol](https://github.com/dekay/DavisRFM69/wiki/Message-Protocol): the Vantage Pro2 gust message
+- [weewx-rtldavis](https://github.com/lheijst/weewx-rtldavis): the Vantage Pro2 temperature curve and other conversions
 - Davis, *Vantage Pro and Vantage Pro2 Serial Communication Reference Manual* v2.30: packet example, interval, `STRMON`
 - Davis, *Vantage Pro Console Manual*: diagnostic screen and reed switch counts
 - Davis, *Vantage Pro Technical Reference* (2001): how rain rate is worked out
