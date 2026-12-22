@@ -12,5 +12,8 @@ here because they belong to someone else.
 **Watch out:** the `.ook` file says its sample rate is 250 kHz, but it was recorded at
 2.4 MHz. Its times are 9.6 times too long, so 2000 us in the file is really 208 us.
 
-The decoded packets are listed in [`docs/protocol.md`](../docs/protocol.md#test-packets).
+The issue also has "bitbench" links, which hold about 150 more decoded packets with live wind
+and a rain event.
+
+A selection of decoded packets is listed in [`docs/protocol.md`](../docs/protocol.md#test-packets).
 Recordings made with this project can go in this folder.

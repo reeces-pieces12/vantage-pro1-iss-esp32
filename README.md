@@ -21,7 +21,8 @@ Pro2 and Vantage Vue use a different radio protocol and will not work with this 
 | [`firmware/real-sensors`](firmware/real-sensors) | **Real data.** Sends readings from actual sensors |
 | [`captures`](captures) | Where to find recordings of a real ISS |
 
-Each firmware version has its own folder. Use the highest number.
+Each firmware version has its own folder. Use the highest number. Older versions are kept
+for reference.
 
 ## Hardware
 
@@ -64,8 +65,8 @@ to keep first.
 | Item | State |
 |---|---|
 | Console receives packets from the ESP32 | Works on a real console, with an earlier version of the emulator |
-| 12-bit CRC | Matches every captured packet. Console test pending |
-| Emulator v2 | Compiles, passes simulated tests. Console test pending |
+| 12-bit CRC | Matches all 168 different recorded packets available. Console test pending |
+| Emulator v3 | Compiles, passes simulated tests, rebuilds all 168 recorded packets exactly. Console test pending |
 | Real sensor sketch v1 | Compiles, passes simulated tests. Hardware test pending |
 | Temperature, humidity, solar and UV conversions | Estimates. Console test pending |
 | Real wind, rain, solar and UV sensors | Not started |

@@ -12,7 +12,7 @@ Console firmware date (hold DONE, press +):
 | ESP32 + CC1101, emulator v1, recorded values | Console connected, nearly all packets good |
 | Emulator v1 (CRC-8 only), changed wind values | Most packets rejected, rain tips accepted |
 
-## Checksum and wind, emulator v2
+## Checksum and wind, emulator v3
 
 | Command | Accepted? | Speed shown | Direction shown |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Console firmware date (hold DONE, press +):
 | `wind 25 270` | not tested | | |
 | `wind 40 0` | not tested | | |
 
-## Conversions, emulator v2
+## Conversions, emulator v3
 
 | Command | Raw value sent | Console shows |
 |---|---|---|
@@ -37,11 +37,21 @@ Console firmware date (hold DONE, press +):
 | `uv 5` | | not tested |
 | `uv none` | | not tested |
 
-## Rain, emulator v2
+## Rain, emulator v3
 
 | Test | Expected | Console shows |
 |---|---|---|
 | `tip` twice, 60 s apart | +0.02 in, about 0.6 in/hr | not tested |
+
+## Byte 4 bit 6, emulator v3
+
+Open the console's diagnostic screen (hold TEMP, press TIME). Press WIND to switch to the
+reed switch counts. Run each command for a few minutes.
+
+| Command | Reed switch "closed" count | Reed switch "open" count |
+|---|---|---|
+| `reed 1` | not tested | not tested |
+| `reed 0` | not tested | not tested |
 
 ## Real sensors v1
 
