@@ -60,6 +60,9 @@ void sealPacket(uint8_t p[6]) {
 }
 ```
 
+To check a received packet with an ordinary byte-wise CRC-16 function, use polynomial 0x80B0
+and start value 0 over all 6 bytes. The result is 0 for a valid packet.
+
 A CRC-8 with polynomial 0xE7 over bytes 0-4 also matches real packets, because it is a
 factor of this CRC: x^12 + x^11 + x^3 + x + 1 = (x^8 + 0xE7)(x^4 + x^2 + 1). It is not
 enough for sending. Of 16 possible values for the lower half of byte 4, all 16 can be
@@ -73,7 +76,8 @@ the 12-bit version is pending.
 ## Message types
 
 Byte 0 is shown for transmitter ID 1. "X" is bits 5-4 of byte 4. Bit 7 of byte 4 is 0 in
-every known packet. For bit 6, see [below](#byte-4-bit-6).
+every packet examined here, but see [Wind gust](#wind-gust). For bit 6, see
+[below](#byte-4-bit-6).
 
 | Byte 0 | Type | Contents | Bit 6 seen as | 10-bit reading |
 |---|---|---|---|---|
@@ -112,15 +116,41 @@ tested. Emulator v3 has a `reed` command for testing it.
 | Humidity | % = 71 - 0.23 x (raw - 600) | Reported, rough |
 | Rain total | Counts tips, 0-127, then starts again. The top bit of byte 3 was set in every known sample. 0.01 in per tip | Reported, Davis for the tip size |
 | Rain rate | Time between tips. Below 512: raw / 8 seconds. From 512: (raw - 512) x 2 seconds. 1023: no rain. Inches per hour = 36 / seconds | Captures, Reported |
-| Solar | W/m2 = raw x 1.758. 1023: no sensor | Estimate, from the Vantage Pro2 |
+| Solar | W/m2 = raw - 1, within about 15%, compared with nearby stations. Raw is 1 at night | Reported, but see [Solar scale](#solar-scale) |
 | UV index | raw / 50. 1023: no sensor | Estimate, from the Vantage Pro2 |
-| Wind gust | mph. Bytes 1 and 2 are zero in this packet instead of the current wind | Reported, Captures for the zeros |
+| Wind gust | mph, highest over the last 10 minutes | Reported, see [Wind gust](#wind-gust) |
 
 After rain stops, the rain rate timer keeps counting up, by 5 every 10 seconds, until it
 reaches 1022 (17 minutes). Then it goes to 1023. This can be followed in the recordings.
 
-rtl_433 issue #3744 reports solar as plain W/m2. That would stop at 1023, but Davis lists
-a range up to 1800 W/m2, and 1023 x 1.758 = 1798.
+### Solar scale
+
+There are two candidates:
+
+- **raw - 1**: from a month of recordings compared with nearby weather stations. This stops
+  at 1022 W/m2, although Davis lists a range up to 1800 W/m2.
+- **raw x 1.758**: the Vantage Pro2 scale (**Estimate**). 1023 x 1.758 = 1798, which matches
+  the range Davis lists.
+
+The comparison with real stations is the stronger evidence. A console test should settle it.
+The emulator uses the second one up to and including v3.
+
+### Wind gust
+
+The ISS works out the gust itself and sends it about every 50 seconds. It is reported to be
+the highest speed over the last 10 minutes.
+
+The upper half of byte 4 is reported to hold a value from 0 to 9 in this packet, so bit 7 can
+be set here. The Vantage Pro2 has the same thing in its gust message, where the number tells
+which of the last ten gust intervals the gust came from. This is probably the same
+(**Estimate**).
+
+Bytes 1 and 2 do not seem to carry the current wind in this packet. In the recordings they
+are zero while all other packets show a direction near 355 degrees. The Davis formula for
+the number of wind packets also leaves out one packet every 50 seconds.
+
+What the console does with the gust value is not known. The Davis manuals for the original
+Vantage Pro do not mention gusts, only high wind speed.
 
 ## Order of packets
 
@@ -162,7 +192,8 @@ f7 07 e0 82 08 c4
 
 - Which bit reports a low transmitter battery
 - What the `E0` packet means
-- Whether byte 4 bit 6 is the reed switch, and what bit 7 is for
+- Whether byte 4 bit 6 is the reed switch
+- What the console does with the gust packet
 - What a real ISS sends for rain rate after the first tip of a new shower
 - The exact conversions the console uses
 - The format of the leaf, soil and extra temperature/humidity stations
@@ -170,6 +201,8 @@ f7 07 e0 82 08 c4
 ## References
 
 - [rtl_433 issue #3744](https://github.com/merbanan/rtl_433/issues/3744): recordings and the first decoding
+- [rtl_433 pull request #3857](https://github.com/merbanan/rtl_433/pull/3857): Nawor3565's decoder, with notes on gust and solar
+- [DavisRFM69 wiki, Message Protocol](https://github.com/dekay/DavisRFM69/wiki/Message-Protocol): the Vantage Pro2 gust message
 - Davis, *Vantage Pro and Vantage Pro2 Serial Communication Reference Manual* v2.30: packet example, interval, `STRMON`
 - Davis, *Vantage Pro Console Manual*: diagnostic screen and reed switch counts
 - Davis, *Vantage Pro Technical Reference* (2001): how rain rate is worked out

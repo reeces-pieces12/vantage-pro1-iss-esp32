@@ -67,6 +67,7 @@ to keep first.
 | Console receives packets from the ESP32 | Works on a real console, with an earlier version of the emulator |
 | 12-bit CRC | Matches all 168 different recorded packets available. Console test pending |
 | Emulator v3 | Compiles, passes simulated tests, rebuilds all 168 recorded packets exactly. Console test pending |
+| Wind gust | Emulator v3 sends the highest speed since its last gust packet. A real ISS is reported to use 10 minutes |
 | Real sensor sketch v1 | Compiles, passes simulated tests. Hardware test pending |
 | Temperature, humidity, solar and UV conversions | Estimates. Console test pending |
 | Real wind, rain, solar and UV sensors | Not started |

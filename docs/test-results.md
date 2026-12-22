@@ -43,6 +43,18 @@ Console firmware date (hold DONE, press +):
 |---|---|---|
 | `tip` twice, 60 s apart | +0.02 in, about 0.6 in/hr | not tested |
 
+## Wind gust, emulator v3
+
+Shows whether the console takes its high wind speed from the live wind, the gust packet, or
+both. If today's high is already above these speeds, use higher ones. Do the steps in order.
+Go back to `gust auto` afterwards.
+
+| Step | Commands | Today's high wind speed |
+|---|---|---|
+| 1. Live wind only | `gust 0`, `wind 30 90`, wait 15 s, `wind 5 90` | not tested |
+| 2. Gust packet only | `gust 45`, wait 2 minutes | not tested |
+| 3. Gust with the extra value at 9 | `raw gust 37 90` (55 mph), wait 2 minutes | not tested |
+
 ## Byte 4 bit 6, emulator v3
 
 Open the console's diagnostic screen (hold TEMP, press TIME). Press WIND to switch to the
