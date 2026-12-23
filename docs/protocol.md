@@ -160,6 +160,9 @@ eleven:
 The lines meet at raw 736, near 26 %. That point is worked out from the two lines, not
 measured. Nothing below 6 % has been tested.
 
+The two lines are only one way to describe the readings. A single cubic curve also fits all
+eleven, and the console may really use a lookup table. More readings are needed to tell.
+
 **Temperature:** raw 650 was shown as 53 % with the temperature set to 32, 68 and 100 F, so
 the console does not correct humidity for temperature, at least at that humidity.
 
@@ -193,6 +196,9 @@ value of 255 (360 degrees) is shown as 0. Emulators v1 to v3 use 256, so they ar
 less above it. At 50 mph the direction made no difference, unlike on the Vantage Pro2, where
 the correction depends on both. The effect of direction at other speeds, and of setting the
 cup size to SMALL, is not known.
+
+No polynomial up to the 5th degree fits all of these speeds, so the console may use a lookup
+table (**Estimate**).
 
 An original Davis anemometer needs no change, because the correction is probably there to
 suit it (**Estimate**). For any other source of wind speed, use the table in reverse to find
@@ -252,8 +258,8 @@ The rotating list is gust, `E0`, humidity, solar, UV. The whole pattern is 20 pa
 ## Test packets
 
 All of these have a valid CRC. The last one is the example in the Davis serial manual, and
-the others come from the recordings in rtl_433 issue #3744. The "bitbench" links there hold
-many more.
+the others come from the recordings in rtl_433 issue #3744. Many more are in
+[`captures`](../captures).
 
 ```
 a0 00 fd ff 70 1e

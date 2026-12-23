@@ -1,0 +1,26 @@
+# Overnight recording with no external sensors plugged in, in the order received.
+# Posted by Nawor3565 on 2026-12-14 (UTC) in rtl_433 issue #3744, link text: "this form"
+# 22 entries, in the original order, copied unchanged.
+
+a800fdff7af7
+c8000000037f
+c000fd5f30c3
+f000fb8848bf
+a800fdff7af7
+e000fd085359
+c000fd5f30c3
+f000fb8848bf
+a800fdff7af7
+d000fd8c6183
+c000fd5f30c3
+f000fb8848bf
+a800fdff7af7
+b000fd001f3a
+c000fd5f30c3
+f000fb8848bf
+a800fdff7af7
+a000fdff701e
+c000fd5f30c3
+f000fb8848bf
+a800fdff7af7
+c8000000037f

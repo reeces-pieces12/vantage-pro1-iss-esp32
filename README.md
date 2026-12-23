@@ -8,7 +8,8 @@ This is for the **original Vantage Pro** (about 1999-2004, 916.5 MHz). The Vanta
 Pro2 and Vantage Vue use a different radio protocol and will not work with this code.
 
 > **Status: work in progress.** Wind, temperature, humidity, solar, UV and rain all work on
-> a real console with made-up values. Real temperature and humidity work too. The other real
+> a real console with made-up values. Real temperature and humidity have been shown
+> on it too, but the real sensor sketch still loses most of its packets. The other real
 > sensors are next. See [Status](#status).
 
 ## What is here
@@ -20,10 +21,11 @@ Pro2 and Vantage Vue use a different radio protocol and will not work with this 
 | [`docs/datalogger-adapter.md`](docs/datalogger-adapter.md) | Wiring the serial data logger to a PC |
 | [`firmware/emulator`](firmware/emulator) | **Made-up data.** Type values in the serial monitor to test a console |
 | [`firmware/real-sensors`](firmware/real-sensors) | **Real data.** Sends readings from actual sensors |
-| [`captures`](captures) | Where to find recordings of a real ISS |
+| [`captures`](captures) | Recordings of a real ISS, made by Nawor3565 |
 
 Each firmware version has its own folder. Use the highest number. Older versions are kept
-for reference.
+for reference. `VP1_ISS_SensorTest_v1` is a diagnostic sketch for finding out why the real
+sensor sketch loses packets.
 
 ## Hardware
 
@@ -72,7 +74,9 @@ to keep first.
 | Emulator v5 | v4 with slightly better wind and humidity curves. Compiles, passes simulated tests |
 | Wind, temperature, humidity, solar, UV and rain | Measured on a real console |
 | Wind gust packet | Not used by the console for its daily high wind speed. That comes from the live wind |
-| Real sensor sketch v3 | Works on a real console with a DHT22 (AM2302) temperature and humidity sensor. DHT21 not tested |
+| Real sensor sketch v3 | Not reliable yet. The console showed the right temperature and humidity from a DHT22 (AM2302), but missed most packets. DHT21 not tested |
+| Real sensor sketch v4 | Sends a wind direction like a real ISS with no anemometer. Slightly better, but still misses most packets. Cause not found yet |
+| Sensor test sketch v1 | Emulator v5 with the sensor code added in steps. Not run on hardware yet |
 | Real wind, rain, solar and UV sensors | Not started |
 | Leaf, soil and extra temperature/humidity stations | Not started, format unknown |
 
@@ -96,7 +100,12 @@ Their work is in [rtl_433 issue #3744](https://github.com/merbanan/rtl_433/issue
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The recordings in [`captures/nawor3565`](captures/nawor3565) are
+Nawor3565's, included with permission.
 
 This project is not affiliated with or endorsed by Davis Instruments. Vantage Pro,
 Vantage Pro2 and Vantage Vue are trademarks of Davis Instruments Corp.
+
+## AI Disclosure
+
+AI has been used in the development and testing of this repository.

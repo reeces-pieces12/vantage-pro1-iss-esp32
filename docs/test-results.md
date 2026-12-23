@@ -136,6 +136,9 @@ being handled.
 |---|---|---|
 | DHT22 (AM2302), GPIO 4 | 73.6 F and falling, 53.4 % | 73 F, 53 % |
 
+- **Problem:** the console missed most packets from this sketch, although emulator v5 worked in
+  the same place. Real sensor sketch v4 was slightly better, with rarely more than 3 or 4 good
+  packets in a row. The cause is not known yet.
 - The sensor answered 17 times out of 17.
 - All 64 packets in the log from this sketch had a valid CRC, and were sent 2.5 s apart.
 - Decoding the temperature and humidity packets with the formulas in

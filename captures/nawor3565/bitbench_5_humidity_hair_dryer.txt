@@ -1,0 +1,35 @@
+# Hair dryer test. Posted as temperature, but type D0 was later found to be humidity.
+# Posted by Nawor3565 on 2026-11-12 (UTC) in rtl_433 issue #3744, link text: "bitbench with readings"
+# 31 entries, in the original order, copied unchanged.
+
+d0003136603b
+d0003136603b
+d0003136603b
+d0013637603d
+d0002d36611c
+d0012b372681
+d0002a9d64e9
+d0002a127fd7
+d0002a307d9c
+d0001e3b7b82
+d001543b749b
+d0014b363821
+d0004b303475
+d0004b2b3e15
+d0004b26334c
+d0004b223835
+d0004b1d32de
+d0004b18317e
+d0004b133ee7
+d0004b0e3647
+d0004b083487
+d0004b0233c7
+d0004bfd291d
+d0004bf82abd
+d0004bf22dfd
+d0004bea26fd
+d0004be5221d
+d0004be021bd
+d0004bd92996
+d0004bd26e3e
+d0004bcc67fe
